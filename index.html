@@ -957,6 +957,63 @@ header.top{animation:riseIn .52s var(--spring) backwards}
 .fclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:8px;border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:15px;line-height:1}
 .fclear:hover{color:var(--tx);background:var(--surf3)}
 /* the label is written the way he asked for it, sentence case */
+/* ---------- the ECB field: the loudest thing on the admin page ---------- */
+.ecbfield{position:relative;border-radius:22px;overflow:hidden;margin:0 0 16px;
+  background:radial-gradient(120% 160% at 10% -30%,rgba(124,137,255,.18),transparent 62%),linear-gradient(180deg,#101827 0%,#070C15 100%);
+  border:1px solid var(--line2);box-shadow:0 44px 90px -58px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.05);
+  --acc:#8E9AFF}
+.ecbfield.pass{--acc:#3DD68C}
+.ecbfield.fail{--acc:#FF6B7A}
+.efhead{display:flex;align-items:center;gap:14px;padding:18px 22px 4px;position:relative;z-index:3;flex-wrap:wrap}
+.eflive{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.eflive i{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:efPulse 2.2s infinite}
+@keyframes efPulse{0%{box-shadow:0 0 0 0 rgba(140,150,255,.5)}70%{box-shadow:0 0 0 9px rgba(140,150,255,0)}100%{box-shadow:0 0 0 0 rgba(140,150,255,0)}}
+.efmonth{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.efmonth b{font-size:12.5px;font-weight:700;color:var(--tx2)}
+.mstep{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);
+  color:var(--tx2);font-size:15px;line-height:1;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;transition:all .16s}
+.mstep:hover:not(:disabled){color:var(--tx);border-color:rgba(160,172,255,.5);transform:translateY(-1px)}
+.mstep:disabled{opacity:.28;cursor:not-allowed}
+.efwrap{position:relative;height:262px;margin-top:2px}
+.efcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:crosshair}
+.efover{position:relative;z-index:2;padding:6px 24px 20px;pointer-events:none}
+.efword{font-size:clamp(42px,7vw,96px);font-weight:800;letter-spacing:-.055em;line-height:.92;color:#fff;
+  text-shadow:0 8px 46px rgba(0,0,0,.72)}
+.efword.flip{animation:efFlip .62s var(--spring)}
+@keyframes efFlip{0%{transform:scale(.94);filter:blur(7px);opacity:.25}62%{transform:scale(1.02)}100%{transform:none;filter:none;opacity:1}}
+.efrow{display:flex;align-items:baseline;gap:16px;margin-top:8px;flex-wrap:wrap}
+.efpct{font-size:clamp(26px,3.4vw,42px);font-weight:800;letter-spacing:-.04em;color:var(--acc);
+  font-variant-numeric:tabular-nums;text-shadow:0 4px 30px color-mix(in srgb,var(--acc) 45%,transparent)}
+.efpct small{font-size:.45em;color:#C9D1E4;margin-left:1px}
+.efmeta{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#C9D1E4;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+.efmeta b{color:#fff;font-weight:800}
+.efgap{font-size:12.5px;color:#9FB0CC}
+.eflabel{position:absolute;left:0;top:0;z-index:4;pointer-events:none;padding:7px 11px;border-radius:10px;
+  background:rgba(10,16,28,.92);border:1px solid rgba(160,172,255,.35);box-shadow:0 16px 40px -18px rgba(0,0,0,.9);
+  font-size:12px;color:var(--tx);will-change:transform;white-space:nowrap}
+.eflabel b{display:block;font-weight:700;font-size:12.5px}
+.eflabel i{font-style:normal;font-size:11px;color:var(--mu)}
+.efstrip{display:flex;gap:8px;padding:12px 22px 16px;overflow-x:auto;position:relative;z-index:3}
+.efstrip::-webkit-scrollbar{height:0}
+.mchip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:10px;cursor:pointer;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);font-family:inherit;font-size:11.5px;
+  color:var(--mu);white-space:nowrap;transition:all .16s}
+.mchip span{text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:10px}
+.mchip b{font-weight:800;color:var(--tx2);font-variant-numeric:tabular-nums}
+.mchip.pass b{color:#3DD68C}
+.mchip.fail b{color:#FF6B7A}
+.mchip.on{background:rgba(124,137,255,.16);border-color:rgba(160,172,255,.45);color:var(--tx)}
+.mchip:hover{transform:translateY(-1px);color:var(--tx)}
+.eferr{padding:0 22px 14px;font-size:12px;color:var(--warn)}
+@media(max-width:700px){
+  .efhead{padding:16px 16px 2px}
+  .efwrap{height:228px}
+  .efover{padding:4px 16px 16px}
+  .efword{font-size:44px}
+  .efpct{font-size:26px}
+  .efstrip{padding:10px 16px 14px}
+  .efmonth{margin-left:0;flex-basis:100%;justify-content:space-between}
+}
 .ecb{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;
   font-size:11px;font-weight:600;letter-spacing:0;cursor:pointer;
   font-family:inherit;vertical-align:middle;white-space:nowrap;transition:all .16s;
@@ -1232,7 +1289,21 @@ function clipAttempt(withSound){
   if (p && p.catch) p.catch(stalled);
   clearTimeout(clipWatch);
   clipWatch = setTimeout(()=>{
-    if (v.currentTime < 0.12) stalled();
+    if (v.currentTime < 0.12){ stalled(); return; }
+    /* It is moving. If it had to start silent because the browser refused
+       sound, ask for sound now: a clip already playing can be unmuted
+       without a new gesture on most Chrome builds. If this one pauses it,
+       go back to silent and keep playing - never leave it stopped. */
+    if (v.muted){
+      v.muted = false;
+      try{ v.volume = 1; }catch(e){}
+      setTimeout(()=>{
+        if (v.paused){
+          v.muted = true;
+          try{ const q = v.play(); if (q && q.catch) q.catch(()=>{}); }catch(e){}
+        }
+      }, 170);
+    }
   }, 650);
 }
 
@@ -2112,6 +2183,7 @@ function viewAdmin(){
         '<button class="iconbtn" id="signout" title="Sign out" aria-label="Sign out">' + icon("logout") + "</button>" +
       "</div>" +
     "</div>" +
+    lcPanel() +
     statsRow() +
     epSchemaBanner() +
     tabsRow() +
@@ -2161,6 +2233,431 @@ function ecbPill(r, cls){
   return '<button class="ecb ' + cls + (on ? " on" : "") + '" data-ecb="' + esc(r.id) + '"' +
     ' aria-pressed="' + (on ? "true" : "false") + '" title="' + tip + '"' + (r.ep_key ? "" : " disabled") + '>' +
     (on ? icon("check") : "") + "Submitted to ECB</button>";
+}
+
+/* ---------- the monthly ECB figure ----------
+   A month is measured on its own: of the EPs submitted on the site that month,
+   at least 70% must be marked Submitted to ECB. An EP belongs to the month of
+   its FIRST submission, so a later stage upload cannot move it into a later
+   month and let a past month's number drift. Rows with no EP name are not
+   counted at all, and an EP marked sent before the date column existed has no
+   date, so it counts as not sent rather than being guessed into a month. */
+let ecbMonths = [], ecbMonthSel = "", ecbMonthErr = "", ecbMonthBusy = false;
+let ecbEps = [], ecbEpsErr = "";
+
+async function loadEcbMonths(){
+  if (!isAdminUser || !(admin && admin.access_token)) return;
+  ecbMonthBusy = true;
+  try{
+    const r = await rpc("ecb_monthly");
+    ecbMonths = (r || []).map(x=>({ month:String(x.month), submitted:Number(x.submitted)||0,
+      sent:Number(x.sent)||0, pct:Number(x.pct)||0 }));
+    ecbMonthErr = "";
+    if (!ecbMonthSel && ecbMonths.length) ecbMonthSel = ecbMonths[0].month;
+    await loadEcbEps(ecbMonthSel);
+  }catch(e){
+    ecbMonths = [];
+    ecbMonthErr = String((e && e.message) || "The monthly figure could not be loaded.");
+  }
+  ecbMonthBusy = false;
+}
+async function loadEcbEps(month){
+  ecbEps = []; ecbEpsErr = "";
+  if (!isAdminUser || !(admin && admin.access_token) || !month) return;
+  try{
+    const r = await rpc("ecb_month_eps", { p_month: month });
+    ecbEps = (r || []).map(x=>({ name: String((x && (x.ep_name || x.ep_key)) || ""), sent: !!(x && x.sent) }));
+  }catch(e){
+    ecbEpsErr = String((e && e.message) || "The EPs for this month could not be loaded.");
+  }
+}
+function thisMonthKey(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function monthLabel(k){
+  const p = String(k || "").split("-");
+  if (p.length < 2) return k || "";
+  const d = new Date(Number(p[0]), Number(p[1]) - 1, 1);
+  try{ return d.toLocaleString(undefined, { month:"long", year:"numeric" }); }catch(e){ return k; }
+}
+function monthOptions(){
+  const keys = (ecbMonths || []).map(x=>x.month);
+  const cur = thisMonthKey();
+  if (keys.indexOf(cur) < 0) keys.unshift(cur);
+  return keys;
+}
+function lcMonthRow(){
+  const k = ecbMonthSel || thisMonthKey();
+  return (ecbMonths || []).filter(x=>x.month === k)[0] || { month:k, submitted:0, sent:0, pct:0 };
+}
+
+/* ---------- the ECB pass score, per EP ----------
+   An EP passes when at least 70% of its documents are correct. The count is
+   every document of that EP that has a file, across all its stages; a document
+   the admin has not reviewed yet cannot be counted as correct, but it can
+   still lift the EP over the line, so an EP is only called FAILED once the
+   unreviewed documents can no longer reach 70%. That is why a fresh
+   submission reads IN REVIEW rather than FAILED. */
+function epKeyFor(r){ return r.ep_key || ("own:" + (r.owner_id || r.member_key || r.id)); }
+function epScore(rows){
+  let total = 0, correct = 0, wrong = 0, waiting = 0;
+  (rows||[]).forEach(r=>(r.docs||[]).forEach(d=>{
+    if (!((d.files||[]).length)) return;
+    total++;
+    if (d.verdict === "correct") correct++;
+    else if (d.verdict === "wrong") wrong++;
+    else waiting++;
+  }));
+  const pct = total ? Math.round(correct * 100 / total) : 0;
+  const best = total ? Math.round((correct + waiting) * 100 / total) : 0;
+  let state = "wait";
+  if (!total) state = "none";
+  else if (!correct && !wrong) state = "wait";
+  else if (pct >= 70) state = "pass";
+  else if (best < 70) state = "fail";
+  return { total:total, correct:correct, wrong:wrong, waiting:waiting, pct:pct, best:best, state:state };
+}
+function scoreGroups(){
+  const by = {}, order = [];
+  (adminRows||[]).forEach(r=>{
+    const k = epKeyFor(r);
+    if (!by[k]){ by[k] = { key:k, name:epLabel(r), rows:[] }; order.push(k); }
+    by[k].rows.push(r);
+  });
+  return order.map(k=>{ const g = by[k]; g.s = epScore(g.rows); return g; })
+    .filter(g=>g.s.total > 0)
+    .sort((a,b)=>{
+      const rank = { fail:0, wait:1, pass:2 };
+      const ra = rank[a.s.state], rb = rank[b.s.state];
+      if (ra !== rb) return ra - rb;
+      return a.s.pct - b.s.pct;
+    });
+}
+function scoreWord(s){
+  if (s.state === "pass") return "PASSED";
+  if (s.state === "fail") return "FAILED";
+  if (!s.correct && !s.wrong) return "NOT REVIEWED";
+  return "IN REVIEW";
+}
+function lcState(row){
+  if (!row || !row.submitted) return "none";
+  return row.pct >= 70 ? "pass" : "fail";
+}
+function lcWordFor(row){
+  const st = lcState(row);
+  if (st === "none") return "NO SUBMISSIONS";
+  return st === "pass" ? "PASSING" : "FAILING";
+}
+function lcNeed(row){
+  if (!row || !row.submitted) return 0;
+  return Math.max(0, Math.ceil(0.7 * row.submitted) - row.sent);
+}
+function lcGapHtml(row){
+  const st = lcState(row);
+  if (st === "none") return '<b>0</b> EPs submitted this month yet';
+  if (st === "pass") return '<b>' + (row.pct - 70) + '</b> points above the 70% line';
+  return '<b>' + lcNeed(row) + '</b> more EP' + (lcNeed(row) === 1 ? "" : "s") + ' to reach 70%';
+}
+function lcPanel(){
+  const row = lcMonthRow();
+  const st = lcState(row);
+  const months = monthOptions();
+  const idx = months.indexOf(row.month);
+  const prev = idx >= 0 && idx < months.length - 1 ? months[idx + 1] : "";
+  const next = idx > 0 ? months[idx - 1] : "";
+  const need = lcNeed(row);
+  const gapTxt = st === "none" ? "No EPs submitted this month yet"
+    : st === "pass" ? (row.pct - 70) + " points above the 70% line"
+    : need + " more EP" + (need === 1 ? "" : "s") + " to reach 70%";
+  const strip = months.slice(0, 8).map(k=>{
+    const m = (ecbMonths || []).filter(x=>x.month === k)[0];
+    const p = m ? m.pct : 0;
+    const cls = !m || !m.submitted ? "none" : (p >= 70 ? "pass" : "fail");
+    return '<button class="mchip ' + cls + (k === row.month ? " on" : "") + '" data-mmonth="' + esc(k) + '">' +
+      '<span>' + esc(monthLabel(k).split(" ")[0].slice(0, 3)) + "</span><b>" + (m && m.submitted ? p + "%" : "—") + "</b></button>";
+  }).join("");
+  return '<section class="ecbfield ' + st + '" id="lcpanel">' +
+    '<div class="efhead">' +
+      '<span class="eyebrow">ECB target</span>' +
+      '<span class="eflive"><i></i>live</span>' +
+      '<span class="efmonth">' +
+        '<button class="mstep" data-mmonth="' + esc(prev) + '"' + (prev ? "" : " disabled") + ' aria-label="Earlier month">\u2039</button>' +
+        '<b id="lcmonthlabel">' + esc(monthLabel(row.month)) + "</b>" +
+        '<button class="mstep" data-mmonth="' + esc(next) + '"' + (next ? "" : " disabled") + ' aria-label="Later month">\u203a</button>' +
+      "</span>" +
+    "</div>" +
+    '<div class="efwrap" id="efwrap">' +
+      '<canvas class="efcanvas" id="efcanvas"></canvas>' +
+      '<div class="eflabel" id="eflabel" hidden></div>' +
+      '<div class="efover">' +
+        '<div class="efword" id="lcword">' + lcWordFor(row) + "</div>" +
+        '<div class="efrow">' +
+          '<div class="efpct" id="lcpct" data-v="' + (st === "none" ? 0 : row.pct) + '">' + (st === "none" ? "\u2014" : row.pct + "<small>%</small>") + "</div>" +
+          '<div class="efmeta"><span id="lccounts"><b>' + row.sent + "</b> of <b>" + row.submitted + "</b> EPs submitted to ECB</span>" +
+            '<span class="efgap" id="lcgap">' + esc(gapTxt) + "</span></div>" +
+        "</div>" +
+      "</div>" +
+    "</div>" +
+    '<div class="efstrip" id="efstrip">' + strip + "</div>" +
+    (ecbMonthErr || ecbEpsErr ? '<div class="eferr">' + esc(ecbMonthErr || ecbEpsErr) + "</div>" : "") +
+  "</section>";
+}
+/* The number counts to its new value and settles, the ring fills with weight,
+   the verdict flips rather than swapping text, and crossing the 70% line fires
+   once across the panel. Transform and opacity only, and skipped entirely for
+   anyone who asked their system for reduced motion. */
+let lcTween = null, lcPar = null, lcCross = null;
+function lcReduced(){
+  try{ return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; }
+}
+function lcCountTo(el, to, unreviewed){
+  if (!el) return;
+  if (unreviewed){ cancelAnimationFrame(lcTween); el.dataset.v = 0; el.innerHTML = "\u2014"; return; }
+  const from = Number(el.dataset.v || 0);
+  if (lcReduced() || from === to){ el.dataset.v = to; el.innerHTML = to + "<small>%</small>"; return; }
+  const dur = 760;
+  let t0 = null;
+  cancelAnimationFrame(lcTween);
+  const tick = (t)=>{
+    /* the first frame sets the clock: a busy or headless tab can hand the
+       first callback a timestamp far from when the tween was asked for */
+    if (t0 === null) t0 = t;
+    const p = Math.min(1, (t - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    const v = Math.round(from + (to - from) * e);
+    el.dataset.v = v;
+    el.innerHTML = v + "<small>%</small>";
+    if (p < 1) lcTween = requestAnimationFrame(tick);
+    else { el.dataset.v = to; el.innerHTML = to + "<small>%</small>"; }
+  };
+  lcTween = requestAnimationFrame(tick);
+}
+function lcParallax(){
+  if (lcReduced()) return;
+  const panel = document.getElementById("lcpanel");
+  const deco = panel && panel.querySelector(".lcdeco");
+  if (!deco) return;
+  const r = panel.getBoundingClientRect();
+  if (r.bottom < -240 || r.top > window.innerHeight + 240) return;
+  const k = (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight;
+  deco.style.transform = "translate3d(0," + (k * 26).toFixed(2) + "px,0)";
+  const kids = deco.children;
+  if (kids[0]) kids[0].style.transform = "translate3d(0," + (k * -42).toFixed(2) + "px,0) scale(1.08)";
+  if (kids[1]) kids[1].style.transform = "translate3d(" + (k * 30).toFixed(2) + "px," + (k * 18).toFixed(2) + "px,0)";
+}
+if (typeof window !== "undefined" && window.addEventListener){
+  window.addEventListener("scroll", ()=>{
+    if (lcPar) return;
+    lcPar = requestAnimationFrame(()=>{ lcPar = null; lcParallax(); });
+  }, { passive:true });
+  window.addEventListener("resize", ()=>{ if (!lcPar) lcPar = requestAnimationFrame(()=>{ lcPar = null; lcParallax(); }); }, { passive:true });
+}
+/* ---------- the field ----------
+   One canvas, one rAF loop, no DOM per particle. Every particle is one real EP
+   of the selected month: lit when it has been marked sent to ECB, dim when it
+   has not. The surface settles at the percentage, the 70% line is drawn across
+   it, failing months run hot and tight, and crossing 70% fires one green burst. */
+let efRaf = null, efState = null;
+
+function efPalette(st){
+  if (st === "pass") return { rgb:"61,214,140", line:"rgba(61,214,140,.55)" };
+  if (st === "fail") return { rgb:"255,107,122", line:"rgba(255,107,122,.5)" };
+  return { rgb:"142,154,255", line:"rgba(255,255,255,.4)" };
+}
+
+/* The rain is the app's own material: EP names, document names, function and
+   stage codes, the ECB words. Slow, monospace, low opacity, drawn before the
+   field so it never competes with the verdict. */
+function efVocab(){
+  const out = [];
+  (ecbEps || []).slice(0, 26).forEach(e=>{ if (e && e.name) out.push(e.name); });
+  const docs = ["PASSPORT","ENTRY STAMP","FLIGHT TICKET","HEALTH INSURANCE","OPS INVITATION","LDA","PGS","OGS","CV","VISA"];
+  docs.forEach(d=>out.push(d));
+  ["OGV","OGT","IGV","IGT","APD","REA","FIN","POST","SUBMITTED TO ECB","ECB 70%"].forEach(d=>out.push(d));
+  return out.length ? out : ["SUBMITLY HUB"];
+}
+
+function efMount(){
+  const cv = document.getElementById("efcanvas");
+  const wrap = document.getElementById("efwrap");
+  if (!cv || !wrap) return;
+  cancelAnimationFrame(efRaf);
+  /* the panel is inserted in this same frame, so its box is still zero wide -
+     measure on the next two frames, after layout */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>efBuild(cv, wrap)));
+}
+
+function efBuild(cv, wrap){
+  const row = lcMonthRow();
+  const st = lcState(row);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(320, wrap.clientWidth || 900), H = Math.max(180, wrap.clientHeight || 262);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pal = efPalette(st);
+  const eps = (ecbEps || []).slice();
+  const N = eps.length;
+  const level = st === "none" ? 0 : (row.pct / 100);
+  const parts = [];
+  const rnd = (a, b)=> a + Math.random() * (b - a);
+  for (let i = 0; i < N; i++){
+    parts.push({
+      ep: eps[i],
+      x: rnd(6, W - 6), y: rnd(0, H),
+      r: N > 220 ? rnd(1.6, 3.4) : rnd(2.2, 5.2),
+      vy: rnd(0.18, 0.62), vx: rnd(-0.16, 0.16), ph: rnd(0, 6.28),
+      boost: 0
+    });
+  }
+  const label = document.getElementById("eflabel");
+  let hover = null, mx = -999, my = -999;
+  const onMove = (e)=>{
+    const r = cv.getBoundingClientRect();
+    mx = e.clientX - r.left; my = e.clientY - r.top;
+  };
+  const onLeave = ()=>{ mx = -999; my = -999; hover = null; if (label) label.hidden = true; };
+  cv.addEventListener("pointermove", onMove);
+  cv.addEventListener("pointerdown", onMove);
+  cv.addEventListener("pointerleave", onLeave);
+
+  /* one rain column set, rebuilt with the field */
+  const vocab = efVocab();
+  const colW = W < 520 ? 44 : 62;
+  const cols = [];
+  for (let x = 0; x < W; x += colW){
+    cols.push({ x: x + 6, y: Math.random() * H, sp: 8 + Math.random() * 14,
+      tok: vocab[(Math.random() * vocab.length) | 0], a: 0.05 + Math.random() * 0.06 });
+  }
+  let burst = 0, last = performance.now(), t0 = last;
+  const line70 = ()=> H * 0.30;
+  const loop = (t)=>{
+    const dt = Math.min(40, t - last); last = t;
+    const k = (t - t0) / 1000;
+    const surge = st === "fail" ? 2.1 : st === "pass" ? 0.85 : 1.2;
+    const jitter = st === "fail" ? 0.5 : 0.22;
+    g.clearRect(0, 0, W, H);
+
+    /* the rain: his own material, felt before it is noticed */
+    g.font = "500 11px ui-monospace,SFMono-Regular,Menlo,monospace";
+    for (const c of cols){
+      c.y += c.sp * (dt / 1000) * 6;
+      if (c.y > H + 20){ c.y = -20; c.tok = vocab[(Math.random() * vocab.length) | 0]; c.a = 0.05 + Math.random() * 0.06; }
+      g.fillStyle = "rgba(150,165,210," + c.a.toFixed(3) + ")";
+      g.fillText(c.tok, c.x, c.y);
+    }
+
+    const surface = H * (1 - level);
+    // the body of the field
+    let near = null, nearD = 999;
+    for (const p of parts){
+      p.boost *= 0.965;
+      p.y -= (p.vy * surge * (dt / 16) + p.boost);
+      p.x += p.vx * (dt / 16) + Math.sin(k * 0.8 + p.ph) * jitter;
+      if (p.y < surface - 2){ p.y = H + rnd(0, 26); p.x = rnd(4, W - 4); }
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      const lit = p.ep && p.ep.sent;
+      const a = lit ? 0.92 : 0.34;
+      g.beginPath();
+      g.arc(p.x, p.y, p.r, 0, 6.283);
+      g.fillStyle = "rgba(" + (lit ? pal.rgb : "190,200,225") + "," + a + ")";
+      if (lit){ g.shadowColor = "rgba(" + pal.rgb + ",.85)"; g.shadowBlur = 10; }
+      g.fill();
+      g.shadowBlur = 0;
+      const d = Math.hypot(p.x - mx, p.y - my);
+      if (d < 14 && d < nearD){ nearD = d; near = p; }
+    }
+    // hover ring + label
+    if (near){
+      g.beginPath(); g.arc(near.x, near.y, near.r + 6, 0, 6.283);
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.4; g.stroke();
+      if (label){
+        label.hidden = false;
+        label.innerHTML = '<b>' + esc((near.ep && near.ep.name) || "EP") + '</b><i>' +
+          ((near.ep && near.ep.sent) ? "Submitted to ECB" : "Not submitted") + "</i>";
+        const lx = Math.min(W - 170, Math.max(6, near.x + 14));
+        const ly = Math.min(H - 54, Math.max(6, near.y - 46));
+        label.style.transform = "translate3d(" + lx + "px," + ly + "px,0)";
+      }
+      if (hover !== near){ hover = near; }
+    } else if (label && !label.hidden){ label.hidden = true; }
+
+    // the 70% line
+    const l70 = line70();
+    g.setLineDash([6, 7]); g.lineWidth = 1;
+    g.strokeStyle = pal.line;
+    g.beginPath(); g.moveTo(0, l70); g.lineTo(W, l70); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = "rgba(255,255,255,.55)"; g.font = "600 10px system-ui,sans-serif";
+    g.fillText("70%", 10, l70 - 8);
+
+    // the burst when the month crosses the line
+    if (burst > 0){
+      burst = Math.max(0, burst - dt / 900);
+      const e = 1 - burst;
+      g.beginPath();
+      g.arc(W * 0.5, surface, 20 + e * Math.max(W, H) * 0.85, 0, 6.283);
+      g.strokeStyle = "rgba(61,214,140," + (burst * 0.55).toFixed(3) + ")";
+      g.lineWidth = 2 + burst * 10; g.stroke();
+      g.fillStyle = "rgba(61,214,140," + (burst * 0.10).toFixed(3) + ")";
+      g.fillRect(0, 0, W, H);
+    }
+    efRaf = requestAnimationFrame(loop);
+  };
+  efState = { fireBurst(){ burst = 1; for (const p of parts) p.boost = 1.6 + Math.random(); } };
+  efRaf = requestAnimationFrame(loop);
+}
+
+function paintLc(){
+  const row = lcMonthRow();
+  const st = lcState(row);
+  const panel = document.getElementById("lcpanel");
+  if (!panel) return;
+  const was = (panel.className.match(/\b(pass|fail|none)\b/) || [])[1] || "";
+  panel.className = "ecbfield " + st;
+  const word = document.getElementById("lcword");
+  if (word){
+    const next = lcWordFor(row);
+    if (word.textContent !== next){
+      word.textContent = next;
+      word.classList.remove("flip"); void word.offsetWidth; word.classList.add("flip");
+    }
+  }
+  lcCountTo(document.getElementById("lcpct"), row.pct || 0, st === "none");
+  const counts = document.getElementById("lccounts");
+  if (counts) counts.innerHTML = "<b>" + row.sent + "</b> of <b>" + row.submitted + "</b> EPs submitted to ECB";
+  const gap = document.getElementById("lcgap");
+  if (gap) gap.textContent = st === "none" ? "No EPs submitted this month yet"
+    : st === "pass" ? (row.pct - 70) + " points above the 70% line"
+    : lcNeed(row) + " more EP" + (lcNeed(row) === 1 ? "" : "s") + " to reach 70%";
+  const lab = document.getElementById("lcmonthlabel");
+  if (lab) lab.textContent = monthLabel(row.month);
+  const strip = document.getElementById("efstrip");
+  if (strip){
+    [].slice.call(strip.querySelectorAll("[data-mmonth]")).forEach(b=>{
+      b.classList.toggle("on", b.dataset.mmonth === row.month);
+    });
+  }
+  if (was && was !== st && st === "pass" && efState && efState.fireBurst) efState.fireBurst();
+  efMount();
+}
+
+/* what the review sheet shows about this EP's ECB state */
+function scoreLineHtml(row){
+  const on = !!row.ecb_sent;
+  return '<span class="sl-pct ' + (on ? "s-pass" : "s-wait") + '">' + (on ? "Sent" : "Not sent") + "</span>" +
+    '<span class="sl-word">SUBMITTED TO ECB</span>' +
+    '<span class="sl-sub">' + (on ? "marked on every stage of this EP" : "still to be sent") + "</span>";
+}
+/* after every saved verdict or ECB mark: the panel moves at once */
+function paintScores(){
+  paintLc();
+  const line = document.getElementById("sheetscore");
+  if (line){
+    const row = (adminRows||[]).filter(r=>r.id === line.dataset.row)[0];
+    if (row) line.innerHTML = scoreLineHtml(row);
+  }
 }
 
 function adminTable(){
@@ -2240,6 +2737,7 @@ async function loadAdmin(){
   adminErr = "";
   try{
     adminRows = await restGet("submissions?select=*&order=updated_at.desc&limit=500", admin.access_token) || [];
+    await loadEcbMonths();
   }catch(e){
     adminRows = [];
     if (e.status === 401 || e.status === 403){ signOut(); toast("Session expired. Sign in again."); }
@@ -2302,6 +2800,7 @@ async function toggleEcb(id){
     adminRows.forEach(r=>{
       if (r.ep_key === row.ep_key && r.fn === row.fn) r.ecb_sent = want;
     });
+    await loadEcbMonths();
     render();
     toast(want ? "Marked as sent to ECB." : "ECB mark removed.");
   }catch(e){
@@ -2574,6 +3073,7 @@ async function reviewModal(id){
     '<button class="btn sm vd'+(v==="wrong"?" on bad":"")+'" data-vd="wrong" data-doc="'+esc(name)+'">Wrong</button>';
 
   el.innerHTML = '<div class="sheet wide"><h3>'+esc(epLabel(row))+" \u00b7 "+esc(row.fn)+" \u00b7 "+esc(stageLabel(row.stage))+"</h3>"+
+    '<div class="sheet-score" id="sheetscore" data-row="'+esc(row.id)+'">'+scoreLineHtml(row)+"</div>"+
     '<div class="body"><span id="rbadge">'+statusBadge(deriveStatus(docs))+'</span>'+
       ' <span style="color:var(--mu)">'+esc(row.member_name||"")+(row.member_email?" \u00b7 "+esc(row.member_email):"")+'</span></div>'+
     (("owner_id" in row && !row.owner_id) ? '<p class="formmsg warn" style="margin-top:10px">'+icon("alert")+
@@ -2633,6 +3133,7 @@ async function reviewModal(id){
       row.docs = docs; row.status = status; row.comment = comment;
       markRowSeen(row);
       $("#rstat",el).textContent = "Saved.";
+      paintScores();
       if (!quiet) toast(status==="correct" ? "Saved. Every document is correct." : status==="wrong" ? "Saved. The member sees what is wrong." : "Saved. Still waiting on some documents.");
     }catch(e){
       $("#rstat",el).textContent = "Could not save: " + e.message;
@@ -2900,6 +3401,14 @@ document.addEventListener("drop", (e)=>{
    EVENTS
    ============================================================ */
 let searchT = null;
+document.addEventListener("visibilitychange", ()=>{
+  if (document.hidden){ try{ cancelAnimationFrame(efRaf); }catch(e){} }
+  else { try{ efMount(); }catch(e){} }
+});
+window.addEventListener("resize", ()=>{
+  clearTimeout(window.__efResize);
+  window.__efResize = setTimeout(()=>{ try{ efMount(); }catch(e){} }, 180);
+});
 document.addEventListener("input", e=>{
   if (e.target.id === "epname"){
     draft.ep = e.target.value;
@@ -3007,6 +3516,8 @@ document.addEventListener("click", async e=>{
   if (fbtn){ adminFnFilter = fbtn.dataset.fnfilter || ""; render(); return; }
   if (t.closest("[data-clearsearch]")){ adminTextFilter = ""; render(); return; }
   if (t.closest("[data-clearall]")){ adminFnFilter = ""; adminTextFilter = ""; adminFilter = "all"; render(); return; }
+  const mstep = t.closest("[data-mmonth]");
+  if (mstep){ const m = mstep.dataset.mmonth; if (m){ ecbMonthSel = m; render(); loadEcbEps(m).then(()=>paintLc()); } return; }
   const setEp = t.closest("[data-setep]");
   if (setEp){ setEpModal(setEp.dataset.setep); return; }
   const ecbBtn = t.closest("[data-ecb]");
@@ -3145,6 +3656,8 @@ function render(){
   }
   setTimeout(resolveSigned, 0);
   paintMotion();
+  /* the ECB field starts its own loop once its canvas is in the document */
+  try{ if (typeof efMount === "function") requestAnimationFrame(efMount); }catch(e){}
   if (route === "member" && document.activeElement && document.activeElement.id !== "nm"){
     // keep the name field usable without stealing focus
   }
