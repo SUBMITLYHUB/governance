@@ -944,11 +944,33 @@ header.top{animation:riseIn .52s var(--spring) backwards}
 .fsearch input{width:100%;padding:9px 32px 9px 12px;border-radius:11px;font-size:13.5px}
 .fclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:8px;border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:15px;line-height:1}
 .fclear:hover{color:var(--tx);background:var(--surf3)}
-.ecb{margin-left:8px;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;
-  text-transform:uppercase;cursor:pointer;font-family:inherit;vertical-align:middle;
-  color:#9AA6BC;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);transition:all .16s}
-.ecb:hover{color:#D7DCEC;border-color:rgba(160,172,255,.5)}
+/* the label is written the way he asked for it, sentence case */
+.ecb{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:0;cursor:pointer;
+  font-family:inherit;vertical-align:middle;white-space:nowrap;transition:all .16s;
+  color:#93A0B8;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12)}
+.ecb svg{width:11px;height:11px;stroke-width:3}
+.ecb:hover:not(:disabled){color:#D7DCEC;border-color:rgba(160,172,255,.5)}
 .ecb.on{color:#BFF3D6;background:rgba(61,214,140,.14);border-color:rgba(61,214,140,.5)}
+.ecb:disabled{opacity:.42;cursor:not-allowed}
+.ecb.mob-only{display:none}
+.c-act{display:flex;gap:6px;align-items:center;justify-content:flex-end;white-space:nowrap}
+.bysub{font-size:11px;color:var(--mu);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.epedit{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:6px;
+  border:0;border-radius:6px;background:transparent;color:var(--mu);opacity:0;cursor:pointer;vertical-align:middle;transition:opacity .14s}
+tr:hover .epedit{opacity:.6}
+.epedit:hover{opacity:1 !important;color:var(--tx);background:var(--surf3)}
+.epset{margin-left:8px;padding:2px 8px;border-radius:999px;font-family:inherit;font-size:10.5px;font-weight:700;
+  color:#CDD3FF;background:rgba(108,122,255,.16);border:1px solid rgba(142,154,255,.45);cursor:pointer;vertical-align:middle}
+.epset:hover{background:rgba(108,122,255,.26)}
+.epedit svg{width:12px;height:12px}
+.epedit:hover{opacity:1;color:var(--tx);background:var(--surf3)}
+@media(max-width:700px){
+  .ecb.mob-only{display:inline-flex;margin-top:7px;font-size:10.5px;padding:4px 9px}
+  .ecb.side-only{display:none}
+  .tblwrap td.c-act{display:flex;flex-direction:row;gap:6px;align-items:center;justify-content:flex-end}
+  .epedit{display:none}
+}
 .ndg{width:100%;min-height:220px;margin-top:12px;font-size:13.5px;line-height:1.55;resize:vertical}
 .nw{display:inline-flex;align-items:center;margin-left:8px;padding:2px 8px;border-radius:999px;
   font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#CDD3FF;
@@ -1151,31 +1173,49 @@ function closeCelebrate(){
   if (wrap){ wrap.classList.remove("on"); wrap.setAttribute("aria-hidden","true"); }
 }
 
-/* The clip starts muted, because a browser only lets a video play without a
-   fresh gesture when it is muted - and by the time a submission with several
-   photos has uploaded, the click that started it is long gone. Once it is
-   running we ask for sound; if the browser refuses, it keeps playing silently
-   instead of freezing on a still frame. */
+/* Sound first, silence only if the browser refuses it.
+
+   Desktop Chrome pauses a video the moment a muted playback is made audible
+   without a gesture, so the old muted-start left the clip sitting on its first
+   frame and looking broken. The clip is now asked to play with sound; if the
+   browser blocks that, it falls back to muted playback, which always runs, and
+   the Play again button appears - a tap there is a real gesture, so that
+   replay has sound. */
+let clipWatch = null;
+function clipStart(withSound){
+  const v = document.getElementById("celvideo");
+  if (!v) return;
+  const box = document.getElementById("celvideoWrap");
+  const rp = document.getElementById("celreplay");
+  v.muted = !withSound;
+  try{ v.volume = 1; }catch(e){}
+  const fail = ()=>{
+    if (withSound){
+      clipStart(false);
+      if (rp) rp.style.display = "";
+    } else {
+      if (box) box.classList.add("failed");
+      if (rp) rp.style.display = "";
+    }
+  };
+  let p = null;
+  try{ p = v.play(); }catch(e){ p = null; }
+  if (p && p.then) p.catch(fail);
+  clearTimeout(clipWatch);
+  clipWatch = setTimeout(()=>{
+    /* paused after the fact is the failure this guards against */
+    if (v.paused && v.currentTime < 0.4) fail();
+  }, 420);
+}
 function playClip(){
   const v = document.getElementById("celvideo");
   if (!v) return;
   const box = document.getElementById("celvideoWrap");
   const rp = document.getElementById("celreplay");
-  const giveUp = ()=>{
-    if (box) box.classList.add("failed");
-    if (rp) rp.style.display = "";     /* a tap plays it, and a tap is a gesture */
-  };
   if (box) box.classList.remove("failed");
+  if (rp) rp.style.display = "none";
   try{ v.currentTime = 0; }catch(e){}
-  v.muted = true;
-  try{ v.volume = 0; }catch(e){}
-  let p = null;
-  try{ p = v.play(); }catch(e){ giveUp(); return; }
-  if (!p || !p.then) return;
-  p.then(()=>{
-    try{ v.muted = false; v.volume = 1; const q = v.play(); if (q && q.catch) q.catch(()=>{}); }
-    catch(e){}
-  }).catch(giveUp);
+  clipStart(true);
 }
 
 function celebrate(name){
@@ -1211,7 +1251,8 @@ function icon(name){
     inbox:   '<path d="M3 12h5l2 3h4l2-3h5"/><path d="M5 5h14l2 7v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
     info:    '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
     send:    '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M21 3 10 13"/>',
-    copy:    '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'
+    copy:    '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    pencil:  '<path d="M4 20h4L18.5 9.5l-4-4L4 16z"/><path d="M13.5 5.5l4 4"/>'
   }[name] || "";
   return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>";
 }
@@ -1337,13 +1378,13 @@ async function signOut(){
   adminRows = []; adminErr = ""; ecbSupported = null;
   adminFilter = "pending"; adminFnFilter = ""; adminTextFilter = "";
   mySubs = []; mineErr = ""; replaceDoc = "";
-  draft.fn = ""; draft.stage = ""; draft.docs = {};
+  draft.ep = ""; draft.fn = ""; draft.stage = ""; draft.docs = {};
 }
 
 /* After any sign-in: find out whether this account is the admin. */
 async function afterSignIn(){
   try{ isAdminUser = !!(await rpc("is_admin")); }catch(e){ isAdminUser = false; }
-  draft.fn = ""; draft.stage = ""; draft.docs = {};
+  draft.ep = ""; draft.fn = ""; draft.stage = ""; draft.docs = {};
   if (isAdminUser){
     if (location.hash !== "#admin") location.hash = "admin";
     await loadAdminList();
@@ -1473,7 +1514,7 @@ async function fetchFileBytes(path, token){
    MEMBER SIDE
    ============================================================ */
 let S = { theme:"dark", authMode:"in" };
-let draft = { fn:"", stage:"", docs:{} };
+let draft = { ep:"", fn:"", stage:"", docs:{} };
 let mySubs = [];
 let mineErr = "";
 let route = "member";
@@ -1509,7 +1550,7 @@ function wrongDocs(){
        dismissal would hide every later review of that document for good. */
     const k = [r.fn, r.stage, d.name, d.note||"", r.reviewed_at||""].join("|");
     if (seen[k]) return; seen[k] = 1;
-    out.push({ key:k, fn:r.fn, stage:r.stage, name:d.name, note:d.note||"" });
+    out.push({ key:k, fn:r.fn, stage:r.stage, ep:epNameOf(r), name:d.name, note:d.note||"" });
   }));
   const dm = dismissedMap();
   return out.filter(o=>!dm[o.key]);
@@ -1525,7 +1566,7 @@ function viewNotices(){
       '<li><div class="ln"><span class="nm">'+esc(o.name)+'</span>'+
         '<span class="st">'+esc(o.fn)+" \u00b7 "+esc(stageLabel(o.stage))+'</span>'+
         (o.note ? '<span class="nt" title="'+esc(o.note)+'">'+esc(o.note)+'</span>' : "")+'</div>'+
-        '<button class="btn sm fix" data-fix-fn="'+esc(o.fn)+'" data-fix-stage="'+esc(o.stage)+'" data-fix-doc="'+esc(o.name)+'">Replace</button>'+
+        '<button class="btn sm fix" data-fix-fn="'+esc(o.fn)+'" data-fix-stage="'+esc(o.stage)+'" data-fix-ep="'+esc(o.ep||"")+'" data-fix-doc="'+esc(o.name)+'">Replace</button>'+
       '</li>').join("")+'</ul></section>';
 }
 
@@ -1560,8 +1601,13 @@ function saveLocal(){
 
 function recOf(name){ return draft.docs[name] || { ready:false, files:[] }; }
 
+/* The EP name is what a submission is filed under. Two names are the same
+   EP when they differ only in case and spacing. */
+function epKeyOf(s){ return String(s==null?"":s).toLowerCase().replace(/\s+/g," ").trim(); }
+function epNameOf(r){ return String((r && r.ep_name) || "").trim(); }
+
 function adminNoteFor(name){
-  const r = mySubs.filter(x=>x.fn===draft.fn && x.stage===draft.stage)[0];
+  const r = mySubs.filter(x=>x.fn===draft.fn && x.stage===draft.stage && epKeyOf(epNameOf(x))===epKeyOf(draft.ep))[0];
   if (!r) return null;
   return (r.docs||[]).filter(d=>d.name===name)[0] || null;
 }
@@ -1692,7 +1738,9 @@ function viewMember(){
         '<div class="mmail">'+esc(admin.email||"")+'</div></div>'+
       '<button class="btn sm ghost" id="signoutlink" style="margin-left:auto">Sign out</button>'+
     '</div>'+
-    '<div class="field"><label>Function</label><div class="chips">'+
+    '<div class="field"><label for="epname">EP name</label>'+
+      '<input id="epname" type="text" placeholder="Which EP is this submission for?" value="'+esc(draft.ep)+'" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="words"></div>'+
+    '<div class="field" style="margin-top:14px"><label>Function</label><div class="chips">'+
       FUNCS.map(f=>'<button class="chip'+(pop===f?" pop":"")+'" data-fn="'+f+'" aria-pressed="'+(draft.fn===f)+'">'+f+"</button>").join("")+
     "</div></div>"+
     '<div class="field" style="margin-top:14px"><label>Stage</label><div class="chips seg">'+
@@ -1743,7 +1791,7 @@ function nFiles(n){ return n + (n === 1 ? " file" : " files"); }
 function epGroups(){
   const by = {}, order = [];
   (mySubs || []).forEach(r=>{
-    const key = String(r.member_name || "").trim() || displayName();
+    const key = epNameOf(r) || String(r.member_name || "").trim() || displayName();
     if (!by[key]){ by[key] = []; order.push(key); }
     by[key].push(r);
   });
@@ -1784,7 +1832,7 @@ function mySubmissionsCard(){
 
 /* everything about one EP, in a sheet */
 function epSheet(name){
-  const rows = (mySubs || []).filter(r=>(String(r.member_name || "").trim() || displayName()) === name);
+  const rows = (mySubs || []).filter(r=>(epNameOf(r) || String(r.member_name || "").trim() || displayName()) === name);
   if (!rows.length) return;
   const el = $("#modal");
   const ordered = rows.slice().sort((a,b)=>STAGE_ORDER.indexOf(a.stage)-STAGE_ORDER.indexOf(b.stage));
@@ -1831,6 +1879,14 @@ async function loadMine(){
 async function doSubmit(){
   if (busy) return;
   if (!(admin && admin.access_token)){ toast("Sign in first."); return; }
+  if (!epKeyOf(draft.ep)){
+    const el = $("#epname");
+    if (el) el.focus();
+    const st = $("#substat");
+    if (st) st.textContent = "Add the EP name first.";
+    toast("Add the EP name first.");
+    return;
+  }
   if (!draft.fn || !draft.stage){ toast("Pick a function and a stage."); return; }
   const list = docsFor(draft.fn, draft.stage);
   const missing = list.filter(n=>!((recOf(n).files||[]).length));
@@ -1886,7 +1942,7 @@ async function doSubmit(){
     /* A verdict belongs to a document, not to the submission. If the file on
        a document did not change, its verdict and note travel with it; only a
        document whose file changed goes back to unreviewed. */
-    const prevRow = (mySubs||[]).filter(r=>r.fn===draft.fn && r.stage===draft.stage)[0];
+    const prevRow = (mySubs||[]).filter(r=>r.fn===draft.fn && r.stage===draft.stage && epKeyOf(epNameOf(r))===epKeyOf(draft.ep))[0];
     const prevDocs = {};
     if (prevRow) (prevRow.docs||[]).forEach(d=>{ prevDocs[d.name] = d; });
     const sameFiles = (a,b)=>{
@@ -1903,7 +1959,7 @@ async function doSubmit(){
         note: keep ? (before.note || "") : "" };
     });
     stat("Saving…");
-    await rpc("submit_mine", { p_fn:draft.fn, p_stage:draft.stage, p_docs:out, p_dates:{} });
+    await rpc("submit_mine", { p_fn:draft.fn, p_stage:draft.stage, p_ep:String(draft.ep).trim(), p_docs:out, p_dates:{} });
     const complete = out.length > 0 && out.every(d=>d.files.length > 0);
     draft.docs = {};
     await loadMine();
@@ -1915,7 +1971,7 @@ async function doSubmit(){
     const sb = $("#submitbtn");
     if (sb){ sb.classList.add("done"); setTimeout(()=>sb.classList.remove("done"), 800); }
     toast("Submitted. You will see the verdict here.");
-    if (complete) setTimeout(()=>celebrate(displayName()), 500);
+    if (complete) setTimeout(()=>celebrate(String(draft.ep||"").trim() || displayName()), 500);
   }catch(e){
     busy = false; paintSubmit();
     stat("");
@@ -1923,8 +1979,11 @@ async function doSubmit(){
     const hint = /jwt|token|sign in|session/i.test(e.message||"")
       ? "\n\nYour session ended. Sign in again and your work is still here."
       : "";
-    const title = netDown ? "No connection" : "Could not submit";
-    const body = netDown ? "The page could not reach the database. Check your internet, then try again. Nothing you filled in is lost." : ((e.message || "Something went wrong. Try again.") + hint);
+    const needsSql = /could not find the function|p_ep|ep_key|ep_name|schema cache/i.test(e.message||"");
+    const title = netDown ? "No connection" : (needsSql ? "One database update is needed" : "Could not submit");
+    const body = netDown ? "The page could not reach the database. Check your internet, then try again. Nothing you filled in is lost."
+      : needsSql ? "Submissions are now filed under the EP name, and the project needs one SQL update before it can store that. Nothing you filled in is lost."
+      : ((e.message || "Something went wrong. Try again.") + hint);
     await ask(title, body, [{label:"OK",value:true,pri:true}]);
   }
 }
@@ -1937,9 +1996,10 @@ function paintSubmit(){
   }
 }
 
-function openExisting(fn, stage){
+function openExisting(fn, stage, ep){
   draft.fn = fn; draft.stage = stage; draft.docs = {};
-  const row = mySubs.filter(r=>r.fn===fn && r.stage===stage)[0];
+  if (ep != null) draft.ep = ep;
+  const row = mySubs.filter(r=>r.fn===fn && r.stage===stage && (!ep || epKeyOf(epNameOf(r))===epKeyOf(ep)))[0];
   if (row){
     (row.docs||[]).forEach(d=>{
       draft.docs[d.name] = { ready:!!d.ready, files:(d.files||[]).map(f=>Object.assign({},f)) };
@@ -1991,6 +2051,15 @@ function tabsRow(){
       f[1] + '<span class="tc">' + countBy(f[0]) + "</span></button>").join("") + "</div>";
 }
 
+/* Before the EP update has been run on the project, rows carry no EP column.
+   Say so once instead of showing a table that quietly cannot store a name. */
+function epSchemaBanner(){
+  if (!adminRows.length) return "";
+  if ("ep_name" in adminRows[0]) return "";
+  return '<p class="formmsg warn" style="margin:0 0 12px">'+icon("alert")+
+    '<span>The project has no EP column yet, so an EP name cannot be saved. Run the EP update first.</span></p>';
+}
+
 function viewAdmin(){
   if (!CONFIGURED){
     return '<section class="card pad"><div class="eyebrow">Admin</div><h1 style="font-size:22px;margin:8px 0 10px">Not connected</h1>'+
@@ -2014,6 +2083,7 @@ function viewAdmin(){
       "</div>" +
     "</div>" +
     statsRow() +
+    epSchemaBanner() +
     tabsRow() +
     filtersBar() +
     adminTable() +
@@ -2027,7 +2097,7 @@ function passesQuick(r){
   if (adminTextFilter){
     const q = adminTextFilter.trim().toLowerCase();
     if (q){
-      const hay = ((r.member_name || "") + " " + (r.member_email || "")).toLowerCase();
+      const hay = ((r.ep_name || "") + " " + (r.member_name || "") + " " + (r.member_email || "")).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
   }
@@ -2050,6 +2120,19 @@ function filtersBar(){
   "</div>";
 }
 
+/* The ECB mark belongs to the EP, so it is one control per EP, and it sits at
+   the end of the row, labelled. Without an EP name there is nothing to mark. */
+function epLabel(r){ return epNameOf(r) || "Not recorded"; }
+function ecbPill(r, cls){
+  const on = !!r.ecb_sent;
+  const tip = r.ep_key
+    ? (on ? "This EP is marked as sent to ECB" : "Mark this EP as sent to ECB")
+    : "Set the EP name on this row first";
+  return '<button class="ecb ' + cls + (on ? " on" : "") + '" data-ecb="' + esc(r.id) + '"' +
+    ' aria-pressed="' + (on ? "true" : "false") + '" title="' + tip + '"' + (r.ep_key ? "" : " disabled") + '>' +
+    (on ? icon("check") : "") + "Submitted to ECB</button>";
+}
+
 function adminTable(){
   const rows = adminRows.filter(r=>passesQuick(r) && (adminFilter==="all"||rowStatus(r)===adminFilter))
     .sort((a,b)=>(b.updated_at||"").localeCompare(a.updated_at||""));
@@ -2067,7 +2150,7 @@ function adminTable(){
         : "Nothing is in this state right now.") + "</p></section>";
   }
   return '<section class="card" style="overflow:hidden"><div class="tblwrap"><table><thead><tr>'+
-      "<th>Name</th><th>Function</th><th>Stage</th><th>Docs</th><th>Files</th><th>Status</th><th></th>"+
+      "<th>EP</th><th>Function</th><th>Stage</th><th>Docs</th><th>Files</th><th>Status</th><th></th>"+
     "</tr></thead><tbody>"+
     rows.map(r=>{
       const docs = r.docs||[];
@@ -2075,17 +2158,22 @@ function adminTable(){
       const files = docs.reduce((a,d)=>a+((d.files||[]).length),0);
       const chg = changedDocs(r);
       return "<tr>"+
-        '<td class="c-name"><b>'+esc(r.member_name)+"</b>"+(chg.length?'<span class="nw">'+chg.length+(chg.length===1?" new file":" new files")+"</span>":"")+
-          '<button class="ecb'+(r.ecb_sent?" on":"")+'" data-ecb="'+esc(r.id)+'" title="'+(r.ecb_sent?"Marked as sent to ECB":"Not sent to ECB yet")+'">'+(r.ecb_sent?"Sent to ECB":"Not sent")+"</button>"+(r.member_email?'<div style="font-size:11px;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.member_email)+"</div>":"")+
+        '<td class="c-name"><b>'+esc(epLabel(r))+"</b>"+(chg.length?'<span class="nw">'+chg.length+(chg.length===1?" new file":" new files")+"</span>":"")+
+          (epNameOf(r)
+            ? '<button class="epedit" data-setep="'+esc(r.id)+'" title="Change the EP name" aria-label="Change the EP name">'+icon("pencil")+"</button>"
+            : '<button class="epset" data-setep="'+esc(r.id)+'">Set EP</button>')+
+          '<div class="bysub">'+esc(r.member_name||"")+"</div>"+
+          ecbPill(r,"mob-only")+
           '<div class="mob-meta">'+esc(r.fn)+" \u00b7 "+esc(stageLabel(r.stage))+" \u00b7 "+marked+"/"+docs.length+" docs</div></td>"+
         '<td class="c-fn">'+esc(r.fn)+"</td>"+
         '<td class="c-stg">'+esc(stageLabel(r.stage))+"</td>"+
         '<td class="num c-docs">'+marked+"/"+docs.length+"</td>"+
         '<td class="num c-files">'+files+"</td>"+
         '<td class="c-st">'+statusBadge(rowStatus(r))+"</td>"+
-        '<td class="c-act" style="display:flex;gap:6px;justify-content:flex-end">'+
+        '<td class="c-act">'+
           '<button class="iconbtn" data-nudge="'+esc(r.id)+'" title="Nudge the member" aria-label="Nudge the member">'+icon("send")+"</button>"+
-          '<button class="iconbtn" data-review="'+esc(r.id)+'" title="Review" aria-label="Review">'+icon("eye")+"</button></td>"+
+          '<button class="iconbtn" data-review="'+esc(r.id)+'" title="Review" aria-label="Review">'+icon("eye")+"</button>"+
+          ecbPill(r,"side-only")+"</td>"+
       "</tr>";
     }).join("")+"</tbody></table></div></section>";
 }
@@ -2177,14 +2265,12 @@ async function toggleEcb(id){
     return;
   }
   const want = !row.ecb_sent;
-  const key = row.owner_id ? "owner_id" : "member_key";
-  const val = row.owner_id || row.member_key || "";
-  if (!val){ toast("This row has no member account, so the mark cannot be shared."); return; }
+  if (!row.ep_key){ toast("Set the EP name on this row first."); return; }
   try{
-    const res = await restPatch("submissions?"+key+"=eq."+encodeURIComponent(val), { ecb_sent: want });
+    const res = await restPatch("submissions?ep_key=eq."+encodeURIComponent(row.ep_key)+"&fn=eq."+encodeURIComponent(row.fn), { ecb_sent: want });
     if (!Array.isArray(res) || !res.length) throw new Error("the server did not keep this change");
     adminRows.forEach(r=>{
-      if (row.owner_id ? r.owner_id === row.owner_id : (!r.owner_id && r.member_key === row.member_key)) r.ecb_sent = want;
+      if (r.ep_key === row.ep_key && r.fn === row.fn) r.ecb_sent = want;
     });
     render();
     toast(want ? "Marked as sent to ECB." : "ECB mark removed.");
@@ -2193,6 +2279,55 @@ async function toggleEcb(id){
     if (/ecb_sent|column/i.test(m)){ ecbSupported = false; toast("One SQL line is needed first: add column ecb_sent to submissions."); }
     else toast("Could not save: " + m);
   }
+}
+
+/* ---------- the EP name on a row: set it, or correct a typo ---------- */
+async function setEpModal(id){
+  const row = adminRows.filter(r=>r.id===id)[0];
+  if (!row) return;
+  const el = $("#modal");
+  el.innerHTML = '<div class="sheet"><h3>EP name</h3>'+
+    '<p class="hint" style="margin-top:6px">A submission is filed under its EP. The name is shared by every stage of that EP.</p>'+
+    '<div class="field" style="margin-top:14px"><label for="epin">EP name</label>'+
+      '<input id="epin" type="text" maxlength="80" placeholder="The EP this submission is for" value="'+esc(epNameOf(row))+'" autocomplete="off" spellcheck="false"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px;align-items:center">'+
+      '<button class="btn pri sm" id="epsave">Save</button>'+
+      '<button class="btn sm ghost" id="epcancel" style="margin-left:auto">Cancel</button>'+
+    "</div>"+
+    '<p class="hint" id="epstat" style="margin-top:10px"></p></div>';
+  el.setAttribute("open","");
+  const close = ()=>{ el.removeAttribute("open"); el.innerHTML = ""; };
+  el.onclick = e=>{ if (e.target === el) close(); };
+  $("#epcancel",el).onclick = close;
+  const inp = $("#epin",el);
+  const stat = (t)=>{ const s = $("#epstat",el); if (s) s.textContent = t; };
+  if (inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
+  const save = async ()=>{
+    const name = String((inp && inp.value) || "").trim().replace(/\s+/g," ");
+    if (!name){ stat("Type the EP name first."); return; }
+    const key = epKeyOf(name);
+    const byId = !row.ep_key;
+    const path = byId
+      ? "submissions?id=eq."+encodeURIComponent(row.id)
+      : "submissions?ep_key=eq."+encodeURIComponent(row.ep_key);
+    stat("Saving…");
+    try{
+      const saved = await restPatch(path, { ep_name:name, ep_key:key });
+      if (!Array.isArray(saved) || !saved.length) throw new Error("the server did not keep this change");
+      adminRows.forEach(r=>{
+        if (byId ? r.id === row.id : r.ep_key === row.ep_key){ r.ep_name = name; r.ep_key = key; }
+      });
+      close();
+      render();
+      toast("EP name saved.");
+    }catch(e){
+      const m = String((e && e.message) || "");
+      if (/duplicate|unique|23505/i.test(m)) stat("Another submission already uses that EP name for this function and stage.");
+      else stat("Could not save: " + m);
+    }
+  };
+  $("#epsave",el).onclick = save;
+  if (inp) inp.addEventListener("keydown", ev=>{ if (ev.key === "Enter"){ ev.preventDefault(); save(); } });
 }
 
 /* ---------- the nudge: the message he would otherwise write by hand ---------- */
@@ -2209,12 +2344,15 @@ function nudgeText(row){
   const out = [];
   out.push("Hi " + first + ",");
   out.push("");
+  const subject = epNameOf(row)
+    ? ("The " + epNameOf(row) + " " + row.fn + " " + stageLabel(row.stage) + " submission")
+    : ("Your " + row.fn + " " + stageLabel(row.stage) + " submission");
   if (wrong.length){
-    out.push("Your " + row.fn + " " + stageLabel(row.stage) + " submission has " +
+    out.push(subject + " has " +
       (wrong.length === 1 ? "one document that needs fixing:" : wrong.length + " documents that need fixing:"));
     wrong.forEach(d=>{ out.push("- " + d.name + ": " + (d.note || "marked wrong, please send a clearer copy")); });
   } else {
-    out.push("Your " + row.fn + " " + stageLabel(row.stage) + " submission still has documents waiting to be sent.");
+    out.push(subject + " still has documents waiting to be sent.");
   }
   out.push("");
   out.push(link ? ("Replace them here: " + link) : "Replace them in SUBMITLY HUB.");
@@ -2234,7 +2372,7 @@ function nudgeModal(id){
   const text = nudgeText(row);
   const phone = nudgePhone(row);
   const to = row.member_email || "";
-  el.innerHTML = '<div class="sheet"><h3>Nudge '+esc(row.member_name||"")+'</h3>'+
+  el.innerHTML = '<div class="sheet"><h3>Nudge '+esc(epNameOf(row) || row.member_name || "")+'</h3>'+
     '<p class="hint" style="margin-top:6px">'+(row.member_email? esc(row.member_email) : "No email on this row")+'</p>'+
     '<textarea id="ndgtxt" class="ndg" spellcheck="false">'+esc(text)+'</textarea>'+
     '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
@@ -2405,9 +2543,9 @@ async function reviewModal(id){
     '<button class="btn sm vd'+(v==="correct"?" on ok":"")+'" data-vd="correct" data-doc="'+esc(name)+'">Correct</button>'+
     '<button class="btn sm vd'+(v==="wrong"?" on bad":"")+'" data-vd="wrong" data-doc="'+esc(name)+'">Wrong</button>';
 
-  el.innerHTML = '<div class="sheet wide"><h3>'+esc(row.member_name)+" · "+esc(row.fn)+" · "+esc(stageLabel(row.stage))+"</h3>"+
+  el.innerHTML = '<div class="sheet wide"><h3>'+esc(epLabel(row))+" \u00b7 "+esc(row.fn)+" \u00b7 "+esc(stageLabel(row.stage))+"</h3>"+
     '<div class="body"><span id="rbadge">'+statusBadge(deriveStatus(docs))+'</span>'+
-      ' <span style="color:var(--mu)">'+esc(row.member_email||"")+'</span></div>'+
+      ' <span style="color:var(--mu)">'+esc(row.member_name||"")+(row.member_email?" \u00b7 "+esc(row.member_email):"")+'</span></div>'+
     (("owner_id" in row && !row.owner_id) ? '<p class="formmsg warn" style="margin-top:10px">'+icon("alert")+
       '<span>This submission is not linked to a member account, so no one sees a notice for it. Ask them to send it again from their own account.</span></p>' : "")+
     '<div id="doclist">'+docs.map(d=>{
@@ -2521,8 +2659,10 @@ async function reviewModal(id){
   });
 
   $("#dlzip",el).onclick = ()=>{
-    const mine = adminRows.filter(r=>(row.owner_id ? r.owner_id===row.owner_id : r.member_key===row.member_key));
-    downloadEP(mine.length ? mine : [row], row.member_name);
+    const mine = adminRows.filter(r=> row.ep_key
+      ? r.ep_key === row.ep_key
+      : (row.owner_id ? r.owner_id === row.owner_id : r.member_key === row.member_key));
+    downloadEP(mine.length ? mine : [row], epNameOf(row) || row.member_name || "EP");
   };
 
   // resolve signed links
@@ -2729,7 +2869,23 @@ document.addEventListener("drop", (e)=>{
 /* ============================================================
    EVENTS
    ============================================================ */
+let searchT = null;
 document.addEventListener("input", e=>{
+  if (e.target.id === "epname"){
+    draft.ep = e.target.value;
+    const st = $("#substat"); if (st) st.textContent = "";
+    return;
+  }
+  if (e.target.id === "adminsearch"){
+    adminTextFilter = e.target.value || "";
+    clearTimeout(searchT);
+    searchT = setTimeout(()=>{
+      render();
+      const el = document.getElementById("adminsearch");
+      if (el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){} }
+    }, 90);
+    return;
+  }
   if (e.target.id === "nm"){
     const was = S.member;
     S.member = e.target.value;
@@ -2784,7 +2940,7 @@ document.addEventListener("click", async e=>{
   if (fix){
     const fn = fix.dataset.fixFn, stage = fix.dataset.fixStage, doc = fix.dataset.fixDoc;
     replaceDoc = doc;
-    openExisting(fn, stage);
+    openExisting(fn, stage, fix.dataset.fixEp || "");
     /* Look the row up by the key the input itself carries, never by the text
        on screen, and open the picker through the label that wraps the input. */
     let inp = null;
@@ -2821,6 +2977,8 @@ document.addEventListener("click", async e=>{
   if (fbtn){ adminFnFilter = fbtn.dataset.fnfilter || ""; render(); return; }
   if (t.closest("[data-clearsearch]")){ adminTextFilter = ""; render(); return; }
   if (t.closest("[data-clearall]")){ adminFnFilter = ""; adminTextFilter = ""; adminFilter = "all"; render(); return; }
+  const setEp = t.closest("[data-setep]");
+  if (setEp){ setEpModal(setEp.dataset.setep); return; }
   const ecbBtn = t.closest("[data-ecb]");
   if (ecbBtn){ toggleEcb(ecbBtn.dataset.ecb); return; }
   const nudgeBtn = t.closest("[data-nudge]");
@@ -2836,7 +2994,7 @@ document.addEventListener("click", async e=>{
   const open = t.closest("[data-open]");
   if (open){
     const p = open.dataset.open.split("|");
-    openExisting(p[0], p[1]);
+    openExisting(p[0], p[1], p[2] || "");
     return;
   }
 
