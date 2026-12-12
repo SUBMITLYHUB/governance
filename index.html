@@ -1173,49 +1173,69 @@ function closeCelebrate(){
   if (wrap){ wrap.classList.remove("on"); wrap.setAttribute("aria-hidden","true"); }
 }
 
-/* Sound first, silence only if the browser refuses it.
+/* The clip must either play or offer a way forward - never a still frame with
+   nothing to tap.
 
-   Desktop Chrome pauses a video the moment a muted playback is made audible
-   without a gesture, so the old muted-start left the clip sitting on its first
-   frame and looking broken. The clip is now asked to play with sound; if the
-   browser blocks that, it falls back to muted playback, which always runs, and
-   the Play again button appears - a tap there is a real gesture, so that
-   replay has sound. */
-let clipWatch = null;
-function clipStart(withSound){
+   Two things go wrong in the wild and neither is reliably visible from the
+   play() promise: desktop Chrome pauses a muted playback the moment it is made
+   audible, and a data-URI clip can sit at currentTime 0 with paused=false and
+   no error while nothing is drawn. So the only trusted signal is progress:
+   if currentTime has not moved shortly after starting, the attempt failed,
+   whatever the promise said. One silent retry, then the Play again button. */
+let clipWatch = null, clipRetried = false;
+
+/* Two different states: the clip is running silently and a tap would give it
+   sound (replay offered, picture kept), or it cannot play at all (fallback
+   panel over the box, replay offered). */
+function clipOfferReplay(){
+  const rp = document.getElementById("celreplay");
+  if (rp) rp.style.display = "";
+}
+function clipFallback(){
+  const box = document.getElementById("celvideoWrap");
+  if (box) box.classList.add("failed");
+  clipOfferReplay();
+}
+
+function clipAttempt(withSound){
   const v = document.getElementById("celvideo");
   if (!v) return;
   const box = document.getElementById("celvideoWrap");
-  const rp = document.getElementById("celreplay");
+  if (box) box.classList.remove("failed");
   v.muted = !withSound;
   try{ v.volume = 1; }catch(e){}
-  const fail = ()=>{
-    if (withSound){
-      clipStart(false);
-      if (rp) rp.style.display = "";
+  if (v.error || v.readyState === 0){ try{ v.load(); }catch(e){} }
+  let done = false;
+  const stalled = ()=>{
+    if (done) return;
+    done = true;
+    if (withSound && !clipRetried){
+      clipRetried = true;
+      clipAttempt(false);
+      clipOfferReplay();
     } else {
-      if (box) box.classList.add("failed");
-      if (rp) rp.style.display = "";
+      clipFallback();
     }
   };
   let p = null;
   try{ p = v.play(); }catch(e){ p = null; }
-  if (p && p.then) p.catch(fail);
+  if (p && p.catch) p.catch(stalled);
   clearTimeout(clipWatch);
   clipWatch = setTimeout(()=>{
-    /* paused after the fact is the failure this guards against */
-    if (v.paused && v.currentTime < 0.4) fail();
-  }, 420);
+    if (v.currentTime < 0.12) stalled();
+  }, 650);
 }
+
 function playClip(){
   const v = document.getElementById("celvideo");
   if (!v) return;
-  const box = document.getElementById("celvideoWrap");
   const rp = document.getElementById("celreplay");
-  if (box) box.classList.remove("failed");
   if (rp) rp.style.display = "none";
+  clipRetried = false;
   try{ v.currentTime = 0; }catch(e){}
-  clipStart(true);
+  /* once it has run to the end, the same button is the way to watch it again */
+  v.onended = ()=>{ const b = document.getElementById("celreplay"); if (b) b.style.display = ""; };
+  clipAttempt(true);
 }
 
 function celebrate(name){
